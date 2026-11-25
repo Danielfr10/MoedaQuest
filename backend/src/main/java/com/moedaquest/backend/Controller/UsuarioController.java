@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Optional;
+
 @RestController
 @RequestMapping("/api/usuarios")
 @CrossOrigin(origins = "*")
@@ -22,7 +24,7 @@ public class UsuarioController {
             return ResponseEntity.badRequest().body("E-mail e senha são obrigatórios.");
         }
 
-        if (usuarioRepository.findByEmail(usuario.getEmail()) != null) {
+        if (usuarioRepository.findByEmail(usuario.getEmail()).isPresent()) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("Este e-mail já está cadastrado.");
         }
 
@@ -36,12 +38,14 @@ public class UsuarioController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
         }
 
-        Usuario usuarioEncontrado = usuarioRepository.findByEmail(credenciais.getEmail().trim());
+        Optional<Usuario> usuarioEncontrado =
+                usuarioRepository.findByEmail(credenciais.getEmail().trim());
 
-        if (usuarioEncontrado == null || !usuarioEncontrado.getSenha().equals(credenciais.getSenha())) {
+        if (usuarioEncontrado.isEmpty()
+                || !usuarioEncontrado.get().getSenha().equals(credenciais.getSenha())) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body("E-mail ou senha inválidos.");
         }
 
-        return ResponseEntity.ok(usuarioEncontrado);
+        return ResponseEntity.ok(usuarioEncontrado.get());
     }
 }

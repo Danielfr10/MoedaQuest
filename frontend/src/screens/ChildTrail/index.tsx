@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useMemo } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChildBottomBar } from '@/components/ChildBottomBar';
-import { useTrail, type TrailMission } from '@/contexts/TrailContext';
+import { useTrail } from '@/contexts/TrailContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { tokens } from '@/theme/tokens';
 import { styles } from './styles';
@@ -17,8 +17,8 @@ function firstParam(value: string | string[] | undefined) {
 export default function ChildTrailScreen() {
   const params = useLocalSearchParams<{ name?: string }>();
   const paramName = firstParam(params.name)?.trim();
+  const router = useRouter();
   const { childName, coins, missions } = useTrail();
-  const [selectedMission, setSelectedMission] = useState<TrailMission | null>(null);
 
   const scheme = useColorScheme();
   const colorScheme = scheme === 'dark' ? 'dark' : 'light';
@@ -29,20 +29,22 @@ export default function ChildTrailScreen() {
     () => missions.filter((mission) => mission.status === 'completed').length,
     [missions]
   );
-  const percentage = Math.round((completedCount / 5) * 100);
+  const percentage = missions.length
+    ? Math.round((completedCount / missions.length) * 100)
+    : 0;
 
   const motivation = useMemo(() => {
     if (completedCount === 0) {
       return `${displayName}, comece sua primeira missão para ganhar moedas!`;
     }
-    if (completedCount === 4) {
+    if (completedCount === missions.length - 1 && missions.length > 0) {
       return `${displayName}, falta só uma missão para ganhar uma estrela!`;
     }
-    if (completedCount === 5) {
+    if (completedCount === missions.length && missions.length > 0) {
       return `Parabéns, ${displayName}! Você completou toda a trilha!`;
     }
     return `${displayName}, continue sua trilha e conquiste novas moedas!`;
-  }, [completedCount, displayName]);
+  }, [completedCount, displayName, missions.length]);
 
   return (
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
@@ -90,7 +92,7 @@ export default function ChildTrailScreen() {
           <View style={styles.progressBlock}>
             <View style={styles.progressLabels}>
               <Text style={[styles.progressText, { color: colors.muted }]}>
-                {completedCount} de 5 missões da trilha
+                {completedCount} de {missions.length} missões da trilha
               </Text>
               <Text style={[styles.progressPercentage, { color: colors.primary }]}>
                 {percentage}%
@@ -124,8 +126,16 @@ export default function ChildTrailScreen() {
                   accessibilityLabel={`${mission.title}, ${
                     completed ? 'concluída' : active ? 'em destaque' : 'bloqueada'
                   }`}
-                  disabled={!active}
-                  onPress={() => setSelectedMission(mission)}
+                  disabled={locked}
+                  onPress={() =>
+                    router.push({
+                      pathname: '/preparando-missao',
+                      params: {
+                        missionId: mission.id,
+                        missionTitle: mission.title,
+                      },
+                    })
+                  }
                   style={[
                     styles.missionCard,
                     completed && {
@@ -179,9 +189,9 @@ export default function ChildTrailScreen() {
                       ]}
                     >
                       {completed
-                        ? `Concluída • +${mission.reward} moedas`
+                        ? `Concluída • +${mission.rewardCoins} moedas`
                         : active
-                          ? 'Em destaque • perguntas em breve'
+                          ? 'Em destaque • 3 perguntas'
                           : 'Bloqueada • conclua a missão anterior'}
                     </Text>
                   </View>
@@ -193,44 +203,6 @@ export default function ChildTrailScreen() {
       </ScrollView>
 
       <ChildBottomBar active="trilha" />
-
-      <Modal
-        animationType="slide"
-        transparent
-        visible={selectedMission !== null}
-        onRequestClose={() => setSelectedMission(null)}
-      >
-        <View style={styles.modalBackdrop}>
-          <View
-            style={[
-              styles.modalCard,
-              { backgroundColor: colorScheme === 'dark' ? '#261f19' : '#ffffff' },
-            ]}
-          >
-            <View style={[styles.workIconCircle, { backgroundColor: colors.circle }]}>
-              <Ionicons name="construct-outline" size={40} color={colors.primary} />
-            </View>
-            <Text style={[styles.modalTitle, { color: colors.text }]}>
-              {selectedMission?.title}
-            </Text>
-            <Text style={[styles.workTitle, { color: colors.primary }]}>
-              Desafio em trabalho
-            </Text>
-            <Text style={[styles.workMessage, { color: colors.muted }]}>
-              Esta etapa de perguntas está sendo preparada e será liberada em breve.
-            </Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={() => setSelectedMission(null)}
-              style={[styles.backToTrailButton, { backgroundColor: colors.button }]}
-            >
-              <Text style={[styles.backToTrailText, { color: colors.buttonText }]}>
-                Voltar para a trilha
-              </Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
     </SafeAreaView>
   );
 }

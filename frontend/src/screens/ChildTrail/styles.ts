@@ -1,7 +1,5 @@
 import { StyleSheet } from 'react-native';
 
-import { tokens } from '@/theme/tokens';
-
 export const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
@@ -138,57 +136,5 @@ export const styles = StyleSheet.create({
     fontSize: 12,
     lineHeight: 17,
     fontWeight: '700',
-  },
-  modalBackdrop: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.45)',
-    padding: 20,
-  },
-  modalCard: {
-    width: '100%',
-    maxWidth: 400,
-    alignItems: 'center',
-    borderRadius: 24,
-    padding: 24,
-  },
-  workIconCircle: {
-    width: 80,
-    height: 80,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 40,
-    marginBottom: 16,
-  },
-  modalTitle: {
-    marginBottom: 8,
-    textAlign: 'center',
-    fontSize: 20,
-    lineHeight: 26,
-    fontWeight: '800',
-  },
-  workTitle: {
-    marginBottom: 8,
-    textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '800',
-  },
-  workMessage: {
-    marginBottom: 20,
-    textAlign: 'center',
-    fontSize: 15,
-    lineHeight: 22,
-  },
-  backToTrailButton: {
-    width: '100%',
-    minHeight: 52,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: tokens.radius.pill,
-  },
-  backToTrailText: {
-    fontSize: 15,
-    fontWeight: '800',
   },
 });
