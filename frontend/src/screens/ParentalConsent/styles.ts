@@ -119,6 +119,22 @@ export const styles = StyleSheet.create({
     fontSize: tokens.fontSize.body,
     lineHeight: 20,
   },
+  pinLabel: {
+    marginTop: tokens.spacing.medium,
+    marginBottom: tokens.spacing.small,
+    fontSize: tokens.fontSize.body,
+    lineHeight: 20,
+    fontWeight: '700',
+  },
+  pinInput: {
+    minHeight: 52,
+    borderWidth: 1.5,
+    borderRadius: tokens.radius.small,
+    paddingHorizontal: tokens.spacing.medium,
+    fontSize: 18,
+    textAlign: 'center',
+    letterSpacing: 8,
+  },
   validation: {
     minHeight: 20,
     marginTop: 4,

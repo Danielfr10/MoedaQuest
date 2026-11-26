@@ -1,9 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { ActivityIndicator, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandEmblem } from '@/components/BrandEmblem';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { tokens } from '@/theme/tokens';
 import { styles } from './styles';
@@ -36,16 +36,7 @@ export default function MissionLoadingScreen() {
     <SafeAreaView style={[styles.safeArea, { backgroundColor: colors.background }]}>
       <View style={styles.container}>
         <View style={styles.loadingContent}>
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: colorScheme === 'dark' ? '#1F3A2B' : '#E6F5EC',
-              },
-            ]}
-          >
-            <Ionicons name="leaf-outline" size={42} color={colors.primary} />
-          </View>
+          <BrandEmblem size="lg" colorScheme={colorScheme} />
           <ActivityIndicator size="large" color="#FFB400" />
           <Text style={[styles.title, { color: colors.text }]}>
             Preparando sua missão...

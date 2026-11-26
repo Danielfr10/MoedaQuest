@@ -4,6 +4,7 @@ import { useRef, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BrandEmblem } from '@/components/BrandEmblem';
 import { missions as missionCatalog } from '@/data/missions';
 import { useTrail } from '@/contexts/TrailContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
@@ -121,13 +122,8 @@ export default function MissionChallengeScreen() {
                 <Ionicons key={star} name="star" size={30} color="#FFB400" />
               ))}
             </View>
-            <View
-              style={[
-                styles.completionLeafCircle,
-                { backgroundColor: isDark ? '#1F3A2B' : '#E6F5EC' },
-              ]}
-            >
-              <Ionicons name="leaf-outline" size={46} color={colors.primary} />
+            <View style={styles.completionEmblem}>
+              <BrandEmblem size="md" colorScheme={colorScheme} />
             </View>
             <Text style={[styles.completionTitle, { color: colors.text }]}>
               Missão concluída!
@@ -237,13 +233,8 @@ export default function MissionChallengeScreen() {
             />
           </View>
 
-          <View
-            style={[
-              styles.questionLeafCircle,
-              { backgroundColor: isDark ? '#1F3A2B' : '#E6F5EC' },
-            ]}
-          >
-            <Ionicons name="leaf-outline" size={36} color={colors.primary} />
+          <View style={styles.questionEmblem}>
+            <BrandEmblem size="md" colorScheme={colorScheme} />
           </View>
           <Text style={[styles.questionPrompt, { color: colors.text }]}>
             {currentQuestion.prompt}

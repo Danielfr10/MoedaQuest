@@ -26,20 +26,35 @@ export type SavingsGoal = {
   targetCoins: number;
 };
 
+export type CompletedMissionHistoryItem = {
+  id: string;
+  title: string;
+  badgeTitle: string;
+  completedAtLabel: string;
+};
+
 type TrailContextValue = {
   childName: string;
   setChildName: (name: string) => void;
+  guardianName: string;
+  setGuardianName: (name: string) => void;
+  parentPin: string;
+  setParentPin: (pin: string) => void;
+  consentDate: string | null;
+  grantConsent: (guardianName?: string, pin?: string) => void;
   coins: number;
   savedCoins: number;
   goal: SavingsGoal | null;
   missions: TrailMission[];
   stars: number;
+  completedHistory: CompletedMissionHistoryItem[];
   completeMission: (
     missionId: string
   ) => { coinsEarned: number; alreadyCompleted: boolean };
   saveGoal: (title: string, targetCoins: number) => void;
   depositAvailableCoins: () => number;
   deleteGoal: () => void;
+  resetAllData: () => void;
 };
 
 const initialMissions: TrailMission[] = missionCatalog.map((mission, index) => ({
@@ -54,28 +69,74 @@ const initialMissions: TrailMission[] = missionCatalog.map((mission, index) => (
 const TrailContext = createContext<TrailContextValue>({
   childName: '',
   setChildName: () => {},
+  guardianName: '',
+  setGuardianName: () => {},
+  parentPin: '',
+  setParentPin: () => {},
+  consentDate: null,
+  grantConsent: () => {},
   coins: 0,
   savedCoins: 0,
   goal: null,
   missions: initialMissions,
   stars: 0,
+  completedHistory: [],
   completeMission: () => ({ coinsEarned: 0, alreadyCompleted: false }),
   saveGoal: () => {},
   depositAvailableCoins: () => 0,
   deleteGoal: () => {},
+  resetAllData: () => {},
 });
 
 export function TrailProvider({ children }: PropsWithChildren) {
   const [childName, setChildNameState] = useState('');
+  const [guardianName, setGuardianNameState] = useState('');
+  const [parentPin, setParentPinState] = useState('');
+  const [consentDate, setConsentDate] = useState<string | null>(null);
   const [coins, setCoins] = useState(0);
   const [stars, setStars] = useState(0);
   const [savedCoins, setSavedCoins] = useState(0);
   const [goal, setGoal] = useState<SavingsGoal | null>(null);
   const [missions, setMissionState] = useState<TrailMission[]>(initialMissions);
   const missionStateRef = useRef(missions);
+  const [completedHistory, setCompletedHistory] = useState<
+    CompletedMissionHistoryItem[]
+  >([]);
 
   const setChildName = useCallback((name: string) => {
     setChildNameState(name.trim());
+  }, []);
+
+  const setGuardianName = useCallback((name: string) => {
+    setGuardianNameState(name.trim());
+  }, []);
+
+  const setParentPin = useCallback((pin: string) => {
+    setParentPinState(pin);
+  }, []);
+
+  const grantConsent = useCallback((name?: string, pin?: string) => {
+    if (name?.trim()) {
+      setGuardianNameState(name.trim());
+    }
+    if (pin !== undefined) {
+      setParentPinState(pin);
+    }
+
+    const dateParts = new Intl.DateTimeFormat('pt-BR', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).formatToParts(new Date());
+    const day = dateParts.find((part) => part.type === 'day')?.value;
+    const month = dateParts
+      .find((part) => part.type === 'month')
+      ?.value.replace(/\./g, '');
+    const year = dateParts.find((part) => part.type === 'year')?.value;
+
+    if (day && month && year) {
+      setConsentDate(`${day} ${month} ${year}`);
+    }
   }, []);
 
   const completeMission = useCallback((missionId: string) => {
@@ -120,6 +181,15 @@ export function TrailProvider({ children }: PropsWithChildren) {
     setMissionState(nextMissions);
     setCoins((currentCoins) => currentCoins + missionDefinition.rewardCoins);
     setStars((currentStars) => currentStars + missionDefinition.rewardStars);
+    setCompletedHistory((previous) => [
+      ...previous,
+      {
+        id: missionDefinition.id,
+        title: missionDefinition.title,
+        badgeTitle: missionDefinition.badgeTitle,
+        completedAtLabel: 'hoje',
+      },
+    ]);
 
     return {
       coinsEarned: missionDefinition.rewardCoins,
@@ -146,32 +216,71 @@ export function TrailProvider({ children }: PropsWithChildren) {
     setGoal(null);
   }, [savedCoins]);
 
+  const resetAllData = useCallback(() => {
+    const resetMissions: TrailMission[] = missionCatalog.map((mission, index) => ({
+      id: mission.id,
+      title: mission.title,
+      rewardCoins: mission.rewardCoins,
+      rewardStars: mission.rewardStars,
+      order: mission.order,
+      status: index === 0 ? 'active' : 'locked',
+    }));
+
+    missionStateRef.current = resetMissions;
+    setMissionState(resetMissions);
+    setCoins(0);
+    setStars(0);
+    setSavedCoins(0);
+    setGoal(null);
+    setCompletedHistory([]);
+    setConsentDate(null);
+    setGuardianNameState('');
+    setParentPinState('');
+    setChildNameState('');
+  }, []);
+
   const value = useMemo(
     () => ({
       childName,
       setChildName,
+      guardianName,
+      setGuardianName,
+      parentPin,
+      setParentPin,
+      consentDate,
+      grantConsent,
       coins,
       stars,
       savedCoins,
       goal,
       missions,
+      completedHistory,
       completeMission,
       saveGoal,
       depositAvailableCoins,
       deleteGoal,
+      resetAllData,
     }),
     [
       childName,
       setChildName,
+      guardianName,
+      setGuardianName,
+      parentPin,
+      setParentPin,
+      consentDate,
+      grantConsent,
       coins,
       stars,
       savedCoins,
       goal,
       missions,
+      completedHistory,
       completeMission,
       saveGoal,
       depositAvailableCoins,
       deleteGoal,
+      resetAllData,
     ]
   );
 

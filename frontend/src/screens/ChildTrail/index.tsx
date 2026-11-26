@@ -5,6 +5,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ChildBottomBar } from '@/components/ChildBottomBar';
+import { BrandEmblem } from '@/components/BrandEmblem';
 import { useTrail } from '@/contexts/TrailContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 import { tokens } from '@/theme/tokens';
@@ -67,9 +68,7 @@ export default function ChildTrailScreen() {
           </View>
 
           <View style={styles.motivationRow}>
-            <View style={[styles.leafCircle, { backgroundColor: colors.circle }]}>
-              <Ionicons name="leaf-outline" size={38} color={colors.primary} />
-            </View>
+            <BrandEmblem size="sm" colorScheme={colorScheme} />
             <View
               style={[
                 styles.balloon,

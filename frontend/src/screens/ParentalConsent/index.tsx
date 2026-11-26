@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   Pressable,
   ScrollView,
   Text,
+  TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -30,10 +31,12 @@ export default function ParentalConsentScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{
     name?: string;
+    nome?: string;
     age?: string;
     email?: string;
   }>();
   const name = firstParam(params.name) ?? '';
+  const guardianNameParam = firstParam(params.nome)?.trim() ?? '';
   const age = firstParam(params.age) ?? '';
   const email = firstParam(params.email) ?? '';
   const scheme = useColorScheme();
@@ -41,9 +44,21 @@ export default function ParentalConsentScreen() {
   const colors = tokens.colors[colorScheme];
   const [authorized, setAuthorized] = useState(false);
   const [validationMessage, setValidationMessage] = useState('');
-  const { setChildName } = useTrail();
+  const [parentPin, setParentPin] = useState('');
+  const { guardianName, setChildName, setGuardianName, grantConsent } = useTrail();
+
+  useEffect(() => {
+    if (guardianNameParam) {
+      setGuardianName(guardianNameParam);
+    }
+  }, [guardianNameParam, setGuardianName]);
 
   function handleConfirm() {
+    if (!/^\d{4}$/.test(parentPin)) {
+      setValidationMessage('O PIN deve conter exatamente 4 dígitos numéricos.');
+      return;
+    }
+
     if (!authorized) {
       setValidationMessage('Marque a autorização antes de continuar.');
       return;
@@ -51,6 +66,7 @@ export default function ParentalConsentScreen() {
 
     setValidationMessage('');
     setChildName(name);
+    grantConsent(guardianNameParam || guardianName || undefined, parentPin);
     router.push({
       pathname: '/trilha',
       params: { name, age, email },
@@ -133,7 +149,34 @@ export default function ParentalConsentScreen() {
             </Text>
           </Pressable>
 
+          <Text style={[styles.pinLabel, { color: colors.text }]}>
+            Crie um PIN de 4 dígitos para a Área dos Pais
+          </Text>
+          <TextInput
+            accessibilityLabel="Crie um PIN de 4 dígitos para a Área dos Pais"
+            autoComplete="off"
+            keyboardType="number-pad"
+            maxLength={4}
+            onChangeText={(value) => {
+              setParentPin(value.replace(/\D/g, '').slice(0, 4));
+              setValidationMessage('');
+            }}
+            placeholder="Ex.: 1234"
+            placeholderTextColor={colors.muted}
+            secureTextEntry
+            style={[
+              styles.pinInput,
+              {
+                backgroundColor: colors.input,
+                borderColor: colors.border,
+                color: colors.text,
+              },
+            ]}
+            value={parentPin}
+          />
+
           <Text
+            accessibilityRole="alert"
             accessibilityLiveRegion="polite"
             style={[
               styles.validation,

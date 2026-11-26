@@ -53,14 +53,6 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 20,
   },
-  leafCircle: {
-    width: 72,
-    height: 72,
-    flexShrink: 0,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 36,
-  },
   balloon: {
     flex: 1,
     minHeight: 72,

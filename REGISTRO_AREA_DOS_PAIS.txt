@@ -1,0 +1,121 @@
+REGISTRO DE IMPLEMENTACAO: AREA DOS PAIS
+MOEDAQUEST - FRONTEND
+Data: 25/11/2026
+
+
+1. OBJETIVO
+===========
+
+Documentar a substituicao do placeholder da aba Pais por uma area funcional
+para acompanhar o progresso da crianca, revisar dados e consentimento, e
+revogar consentimento com exclusao dos dados de progresso.
+
+
+2. ARQUIVOS ALTERADOS
+=====================
+
+- frontend/src/contexts/TrailContext.tsx
+- frontend/src/screens/ParentalConsent/index.tsx
+- frontend/src/screens/ParentsArea/index.tsx
+- frontend/src/screens/ParentsArea/styles.ts
+
+A rota existente frontend/src/app/(crianca)/pais.tsx continua apenas
+importando e renderizando ParentsAreaScreen.
+
+
+3. ESTADO GLOBAL E CONSENTIMENTO
+===============================
+
+TrailContext agora disponibiliza:
+- guardianName e setGuardianName.
+- consentDate e grantConsent(guardianName?); a data e formatada em pt-BR.
+- completedHistory, preenchido quando uma missao e concluida pela primeira
+  vez, com titulo, badge e marcador "hoje".
+- resetAllData(), que restaura missoes para o estado inicial, zera moedas,
+  estrelas, saldo guardado, meta e historico, e limpa a data/nome do
+  responsavel e o nome da crianca.
+
+A tela ParentalConsent reconhece o parametro de rota nome, salva o nome do
+responsavel no contexto e, ao confirmar a autorizacao, registra o
+consentimento antes de seguir para a trilha.
+
+
+4. TELA DA AREA DOS PAIS
+========================
+
+Cabecalho e navegacao:
+- Rotulo "PAINEL DOS PAIS", titulo de progresso da crianca e botao de
+  configuracoes para abrir Privacidade e dados.
+- Identificacao do responsavel autorizado em pilula informativa.
+- Seletor acessivel com abas Progresso e Privacidade e dados.
+- ChildBottomBar continua visivel com a aba Pais ativa.
+
+Aba Progresso sem missoes concluidas:
+- Mensagem "Ainda não há progresso".
+- Texto de orientacao e cards com sugestoes de conversa para o responsavel.
+
+Aba Progresso com missoes concluidas:
+- Cards de total de missoes e estrelas.
+- Barra percentual da Trilha Fundamentos e descricao dinamica.
+- Historico recente com ate quatro conclusoes e badges.
+- Visao rapida do saldo disponivel e da meta/saldo guardado do cofrinho.
+- Dica de conversa contextual a existencia de meta.
+
+Aba Privacidade e dados:
+- Lista de dados mantidos: nome/apelido, progresso e respostas, metas/saldo
+  e confirmacao de consentimento.
+- Aviso sobre categorias de dados que nao sao coletadas.
+- Data ou estado da sessao do consentimento.
+- Botao para revisar consentimento e acao para revogar e excluir os dados.
+
+Confirmacao de revogacao:
+- Modal pede confirmacao antes da exclusao.
+- "Manter dados" fecha o modal sem alterar o estado.
+- "Sim, revogar e excluir" chama resetAllData() e redireciona para a rota
+  inicial.
+
+
+5. ESTILO, RESPONSIVIDADE E ACESSIBILIDADE
+==========================================
+
+- Layout mobile-first centralizado com maxWidth 480 e sem barra lateral.
+- Suporte aos temas claro e escuro via useColorScheme e tokens.
+- Tabs usam accessibilityRole="tablist"/"tab" e accessibilityState selected.
+- Botoes possuem accessibilityRole e labels nos controles iconicos.
+- ChildBottomBar permanece no rodape com active="pais".
+- Nenhuma referencia a mascote foi introduzida nos arquivos alterados.
+
+
+6. VALIDACAO EXECUTADA
+======================
+
+Comandos executados dentro de frontend/:
+
+npx tsc --noEmit
+- Aprovado; codigo de saida 0.
+
+npx expo lint
+- Aprovado; codigo de saida 0, sem erros ou avisos.
+
+git diff --check
+- Aprovado; sem erros de whitespace.
+
+Busca por "mascote" e "Pingo" nos arquivos da tela, consentimento,
+contexto e rota:
+- Nenhuma ocorrencia encontrada.
+
+Nao foi realizado teste manual em navegador ou dispositivo nesta etapa.
+
+
+7. RESULTADO
+============
+
+A aba Pais deixou de ser placeholder e agora apresenta progresso e
+privacidade, usando dados do TrailContext. O consentimento fica registrado,
+o historico e atualizado na primeira conclusao de cada missao, e a revogacao
+permite reiniciar os dados apos confirmacao.
+
+Typecheck, lint e verificacao de whitespace foram aprovados.
+
+
+FIM DO REGISTRO

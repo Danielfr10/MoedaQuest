@@ -69,12 +69,7 @@ export const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: '#38A169',
   },
-  questionLeafCircle: {
-    width: 68,
-    height: 68,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 34,
+  questionEmblem: {
     marginBottom: 16,
   },
   questionPrompt: {
@@ -213,12 +208,7 @@ export const styles = StyleSheet.create({
     gap: 12,
     marginBottom: 20,
   },
-  completionLeafCircle: {
-    width: 104,
-    height: 104,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 52,
+  completionEmblem: {
     marginBottom: 20,
   },
   completionTitle: {

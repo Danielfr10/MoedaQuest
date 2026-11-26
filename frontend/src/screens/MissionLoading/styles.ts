@@ -20,14 +20,6 @@ export const styles = StyleSheet.create({
   workContent: {
     alignItems: 'center',
   },
-  iconCircle: {
-    width: 104,
-    height: 104,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 52,
-    marginBottom: 24,
-  },
   title: {
     textAlign: 'center',
     fontSize: 26,
